@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 이하 자동 백업: 선수 사진 폴더와 웹뷰 저장소는 구글 드라이브 백업에서 뺀다 -->
+<full-backup-content>
+    <exclude domain="file" path="photos/" />
+    <exclude domain="root" path="app_webview/" />
+</full-backup-content>
