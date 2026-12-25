@@ -13,6 +13,7 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
     "@capacitor/preferences": "^9.0.3",
     "@fontsource/barlow-condensed": "^6.0.0",
     "preact": "^11.3.0"

@@ -1,5 +1,6 @@
 // 짧은 효과음. 소리 파일 없이 웹 오디오로 만든다. 설정에서 끌 수 있다.
 import { getState } from './store';
+import { buzz } from './haptics';
 
 let ac: AudioContext | null = null;
 const on = () => getState().save?.settings.sound !== false;
@@ -33,18 +34,18 @@ export const sfx = {
   tap: () => tone(520, 0.06, 'triangle', 0.08),
   day: (i: number) => tone(500 + i * 60, 0.1, 'triangle', 0.09),
   rest: () => tone(420, 0.12, 'sine', 0.08),
-  hurt: () => tone(160, 0.4, 'sawtooth', 0.07, 90),
+  hurt: () => { buzz.warn(); tone(160, 0.4, 'sawtooth', 0.07, 90); },
   alert: () => { tone(330, 0.09, 'square', 0.06); setTimeout(() => tone(330, 0.09, 'square', 0.06), 140); },
-  choose: () => { tone(700, 0.1, 'square', 0.07); setTimeout(() => tone(940, 0.16, 'square', 0.07), 120); },
+  choose: () => { buzz.light(); tone(700, 0.1, 'square', 0.07); setTimeout(() => tone(940, 0.16, 'square', 0.07), 120); },
   whistle: (long = false) => { tone(880, 0.12, 'square', 0.08); setTimeout(() => tone(880, long ? 0.5 : 0.35, 'square', 0.08), 180); },
-  kick: () => tone(170, 0.14, 'triangle', 0.3, 90),
+  kick: () => { buzz.light(); tone(170, 0.14, 'triangle', 0.3, 90); },
   pass: () => tone(300, 0.06, 'triangle', 0.08),
   save: () => tone(200, 0.2, 'sine', 0.08),
   miss: () => tone(140, 0.3, 'sawtooth', 0.05, 90),
-  goal: () => { crowd(2.4, 0.3); seq([523, 659, 784], 150, 0.25); },
-  concede: () => tone(220, 0.5, 'sawtooth', 0.06, 110),
-  reward: () => { crowd(2, 0.22); seq([523, 659, 784, 1047]); },
+  goal: () => { buzz.heavy(); setTimeout(buzz.heavy, 180); crowd(2.4, 0.3); seq([523, 659, 784], 150, 0.25); },
+  concede: () => { buzz.medium(); tone(220, 0.5, 'sawtooth', 0.06, 110); },
+  reward: () => { buzz.success(); crowd(2, 0.22); seq([523, 659, 784, 1047]); },
   flip: (big: boolean) => tone(big ? 660 : 440, 0.15, 'triangle', 0.12, big ? 990 : 520),
-  shake: () => [300, 360, 420, 500].forEach((f, i) => setTimeout(() => tone(f, 0.08, 'square', 0.05), i * 120)),
-  sparkle: () => { crowd(1.2, 0.15); tone(880, 0.3, 'sine', 0.1, 1320); },
+  shake: () => [300, 360, 420, 500].forEach((f, i) => setTimeout(() => { buzz.light(); tone(f, 0.08, 'square', 0.05); }, i * 120)),
+  sparkle: () => { buzz.heavy(); crowd(1.2, 0.15); tone(880, 0.3, 'sine', 0.1, 1320); },
 };

@@ -1,6 +1,6 @@
 // 스카우트 보고서: 뒷면 카드 3장을 뒤집어 보고 한 명을 데려온다. 코인은 게임 안에서만 버는 재화다.
 import { useState } from 'preact/hooks';
-import { GRADES, POSITIONS, SQUAD_MAX, TRAITS } from '../game/data';
+import { GRADES, POSITIONS, scoutOdds, SQUAD_MAX, TRAITS } from '../game/data';
 import { ovr } from '../game/player';
 import { go, openScout, passScout, recruit, SCOUT_COST, toast, useStore, weekKey } from '../game/store';
 import { sfx } from '../game/sfx';
@@ -14,6 +14,7 @@ export function Scout() {
   if (!save) return null;
   const free = save.scoutKey !== weekKey(save);
   const cands = save.scoutCands;
+  const odds = scoutOdds(save.fac.scout);
 
   const open = (paid: boolean) => { if (openScout(paid)) { sfx.tap(); setFlipped([false, false, false]); } };
   const flip = (i: number) => {
@@ -37,8 +38,8 @@ export function Scout() {
           <button class="btn gold" disabled={!free} onClick={() => open(false)}>{free ? '이번 주 무료 보고서 열기' : '무료 보고서는 다음 주에 와요'}</button>
           <button class="btn ghost" disabled={save.coins < SCOUT_COST} onClick={() => open(true)}><Coin size={16} /> {SCOUT_COST} 코인으로 추가 보고서</button>
           <div class="panel odds">
-            <div class="label">등급별 등장 확률</div>
-            <div class="row between small"><span style={{ color: '#C68A55' }}>브론즈 45%</span><span style={{ color: '#C3CBD6' }}>실버 30%</span><span style={{ color: '#DDB255' }}>골드 17%</span><span style={{ color: '#7FD8F5' }}>다이아 8%</span></div>
+            <div class="label">등급별 등장 확률 · 스카우트망 Lv.{save.fac.scout}</div>
+            <div class="row between small"><span style={{ color: '#C68A55' }}>브론즈 {odds.b}%</span><span style={{ color: '#C3CBD6' }}>실버 {odds.s}%</span><span style={{ color: '#DDB255' }}>골드 {odds.g}%</span><span style={{ color: '#7FD8F5' }}>다이아 {odds.d}%</span></div>
             <p class="muted tiny">보고서 한 장에 골드 이상이 없으면 일정 확률로 골드 한 명이 섞여요. 코인은 게임 안에서만 얻을 수 있고 돈으로 살 수 없어요.</p>
           </div>
         </>

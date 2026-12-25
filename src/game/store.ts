@@ -3,10 +3,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { makePlayer, ovr, rollGrade } from './player';
 import type { Player } from './player';
 import { clearSave, readSave, writeSave } from '../storage/save';
-import type { MatchLog, SaveData } from '../storage/save';
+import type { Alumni, MatchLog, SaveData } from '../storage/save';
 import { deleteAllPhotos, deletePhoto, loadPhoto, savePhoto } from '../storage/photos';
-import { SEASON_PRIZE, SQUAD_MAX } from './data';
-import type { Grade, PosKey, StatKey } from './data';
+import { FAC_MAX, facCost, FACILITIES, scoutOdds, SEASON_PRIZE, SQUAD_MAX } from './data';
+import type { FacKey, Grade, PosKey, StatKey } from './data';
+import { careerYear, graduate, rollOffers, soldPlayer } from './career';
+import { ceilingOf } from './training';
 import { applyResult, makeFixtures, makeTeams, rankOf, ROUNDS, simScore, US } from './league';
 import type { Effect } from './events';
 import { sfx } from './sfx';
@@ -21,7 +23,10 @@ export type Screen =
   | { name: 'league' }
   | { name: 'scout' }
   | { name: 'season' }
-  | { name: 'soon'; title: string };
+  | { name: 'club' }
+  | { name: 'fame' }
+  | { name: 'alumni'; id: string }
+  | { name: 'drill' };
 
 interface State {
   ready: boolean;
@@ -75,18 +80,28 @@ function newGame(): SaveData {
   return {
     v: 2, coins: 1200, season: 1, week: 1, academyLv: 1, players: squad, alumni: [], settings: { sound: true, vibrate: true },
     ...freshLeague(1), stage: 'plan', scoutKey: 0, scoutCands: null, lastMatch: null, lastSeason: null, history: [],
+    fac: { train: 1, med: 1, scout: 1, dorm: 1 }, offers: [], drillKey: 0, tutorial: false, sellOn: 0,
   };
 }
 
 // 1단계 저장 파일을 2단계 구조로 옮긴다. 선수와 사진 표시는 그대로 둔다.
 function migrate(raw: any): SaveData | null {
   if (!raw || typeof raw !== 'object') return null;
-  if (raw.v === 2) return raw as SaveData;
+  if (raw.v === 2) {
+    // 2단계 1차 저장 파일에는 시설·이적 정보가 없다. 이미 플레이한 사람이라 처음 안내는 건너뛴다
+    const d = raw as SaveData;
+    d.fac ??= { train: 1, med: 1, scout: 1, dorm: 1 };
+    d.offers ??= [];
+    d.drillKey ??= 0;
+    d.tutorial ??= true;
+    d.sellOn ??= 0;
+    return d;
+  }
   if (raw.v === 1 && Array.isArray(raw.players)) {
     const base = newGame();
     const players: Player[] = [...raw.players];
     for (const p of base.players) if (players.length < 5 && !players.some((x) => x.pos === p.pos)) players.push(p);
-    return { ...base, coins: raw.coins ?? 1200, players, alumni: raw.alumni ?? [], settings: raw.settings ?? { sound: true, vibrate: true } };
+    return { ...base, coins: raw.coins ?? 1200, players, alumni: raw.alumni ?? [], settings: raw.settings ?? { sound: true, vibrate: true }, tutorial: true };
   }
   return null;
 }
@@ -96,7 +111,8 @@ export async function boot() {
   if (!d) d = newGame();
   await writeSave(d);
   const photos: Record<string, string> = {};
-  await Promise.all(d.players.filter((p) => p.hasPhoto).map(async (p) => { const url = await loadPhoto(p.id); if (url) photos[p.id] = url; }));
+  const withPhoto: { id: string }[] = [...d.players.filter((p) => p.hasPhoto), ...d.alumni.filter((a) => a.hasPhoto)];
+  await Promise.all(withPhoto.map(async (p) => { const url = await loadPhoto(p.id); if (url) photos[p.id] = url; }));
   set({ ready: true, save: d, photos });
 }
 
@@ -168,7 +184,7 @@ export function finishMatch(r: MatchResult): MatchLog | null {
     }
     d.teams.find((t) => t.id === US)!.str = ourStr;
     // 상대 팀도 시즌 동안 조금씩 강해진다
-    for (const t of d.teams) if (t.id !== US) t.str = Math.round((t.str + Math.random() * 0.6) * 10) / 10;
+    for (const t of d.teams) if (t.id !== US) t.str = Math.round((t.str + Math.random() * 0.8) * 10) / 10;
     const win = r.us > r.them, draw = r.us === r.them;
     const coins = (win ? 300 : draw ? 150 : 80) + r.us * 40;
     d.coins += coins;
@@ -196,29 +212,41 @@ export function finishMatch(r: MatchResult): MatchLog | null {
 export function advanceWeek(): boolean {
   let seasonEnded = false;
   updateSave((d) => {
+    const m = facMods(d);
     for (const p of d.players) {
-      p.fat = clamp(p.fat - 18, 0, 100);
-      if (p.inj && Math.random() < 0.6) p.inj = false;
-      p.mood = Math.round(p.mood + (60 - p.mood) * 0.15);
+      p.fat = clamp(p.fat - m.rest, 0, 100);
+      if (p.inj && Math.random() < m.heal) p.inj = false;
+      p.mood = clamp(Math.round(p.mood + (60 - p.mood) * 0.15) + m.mood, 0, 100);
     }
-    if (d.week < ROUNDS) { d.week++; d.stage = 'plan'; return; }
+    // 이적 제안은 2주 동안 유효하다
+    d.offers = d.offers.filter((o) => --o.left > 0 && d.players.some((p) => p.id === o.pid));
+    if (d.week < ROUNDS) { d.week++; d.stage = 'plan'; d.offers.push(...rollOffers(d.players, d.offers)); return; }
     // 시즌 종료
     seasonEnded = true;
     const rank = rankOf(d.teams);
     const prize = SEASON_PRIZE[rank - 1] ?? 300;
     d.coins += prize;
     d.history.push({ season: d.season, rank });
-    const graduates: { name: string; ovr: number }[] = [];
+    // 먼저 기존 졸업생들의 한 해 (셀온 수익, 국가대표 소식)
+    const news: string[] = [];
+    let sellOn = 0;
+    d.alumni = d.alumni.map((a) => { const r = careerYear(a, d.season); if (r.news) news.push(r.news); sellOn += r.coins; return r.a; });
+    d.coins += sellOn;
+    d.sellOn += sellOn;
+    const graduates: { name: string; ovr: number; club?: string; fee?: number }[] = [];
     d.players = d.players.filter((p) => {
       p.age++;
       if (p.age >= 19) {
-        graduates.push({ name: p.name, ovr: ovr(p) });
-        d.alumni.push({ id: p.id, name: p.name, ovr: ovr(p), grade: p.grade, season: d.season, pos: p.pos });
-        if (p.hasPhoto) deletePhoto(p.id); // 졸업생 사진은 지운다 (선수단에서 빠지므로)
+        // 졸업생은 명예의 전당으로 간다. 사진은 이 폰에 그대로 두고 명예의 전당 카드에 쓴다
+        const a = graduate(p, d.season, p.hasPhoto);
+        graduates.push({ name: p.name, ovr: ovr(p), club: a.club, fee: a.fee });
+        d.coins += a.fee ?? 0;
+        d.alumni.push(a);
         return false;
       }
       return true;
     });
+    d.offers = [];
     const joined: string[] = [];
     const need: PosKey[] = ['GK', 'DF', 'MF', 'WG', 'FW'];
     while (d.players.length < 5) {
@@ -228,23 +256,18 @@ export function advanceWeek(): boolean {
       d.players.push(np);
       joined.push(np.name);
     }
-    d.lastSeason = { season: d.season, rank, prize, graduates, joined };
+    d.lastSeason = { season: d.season, rank, prize, graduates, joined, news, sellOn };
     d.season++;
     d.week = 1;
     d.stage = 'plan';
     Object.assign(d, freshLeague(d.season, d.teams));
   }, true);
-  if (seasonEnded) {
-    const ids = new Set(state.save!.players.map((p) => p.id));
-    const photos = Object.fromEntries(Object.entries(state.photos).filter(([k]) => ids.has(k)));
-    set({ photos });
-  }
   return seasonEnded;
 }
 
 /* ---------- 스카우트 ---------- */
 export const SCOUT_COST = 500;
-function scoutGrade(): Grade { return rollGrade(); }
+function scoutGrade(): Grade { return rollGrade(scoutOdds(state.save?.fac.scout ?? 1)); }
 export function openScout(paid: boolean): boolean {
   const d = state.save;
   if (!d || d.scoutCands) return false;
@@ -293,7 +316,7 @@ export async function removePlayerPhoto(id: string) {
 export async function removeAllPhotos() {
   await deleteAllPhotos();
   set({ photos: {} });
-  updateSave((d) => d.players.forEach((p) => (p.hasPhoto = false)));
+  updateSave((d) => { d.players.forEach((p) => (p.hasPhoto = false)); d.alumni.forEach((a) => (a.hasPhoto = false)); });
 }
 
 export function setSetting(k: 'sound' | 'vibrate', v: boolean) {
@@ -308,3 +331,80 @@ export async function resetGame() {
   await writeSave(d);
   set({ save: d, photos: {}, screen: { name: 'home' } });
 }
+
+/* ---------- 시설 ---------- */
+/** 시설 레벨에 따른 효과 값 */
+export function facMods(d: SaveData) {
+  const f = d.fac;
+  return {
+    trainBonus: (f.train - 1) * 0.08,
+    injuryK: 1 - (f.med - 1) * 0.15,
+    heal: 0.6 + (f.med - 1) * 0.1,
+    rest: 18 + (f.dorm - 1) * 5,
+    mood: (f.dorm - 1) * 2,
+  };
+}
+export function upgradeFac(k: FacKey): boolean {
+  const d = state.save;
+  if (!d) return false;
+  const lv = d.fac[k];
+  if (lv >= FAC_MAX) return false;
+  const cost = facCost(lv);
+  if (d.coins < cost) { toast('코인이 부족해요'); return false; }
+  updateSave((s) => {
+    s.coins -= cost;
+    s.fac[k] = lv + 1;
+    s.academyLv = Math.floor(Object.values(s.fac).reduce((a, b) => a + b, 0) / 4);
+  }, true);
+  toast(`${FACILITIES[k].name} ${lv + 1}레벨 완공!`);
+  return true;
+}
+
+/* ---------- 이적시장 ---------- */
+export const MIN_SQUAD = 5;
+export function acceptOffer(id: string): boolean {
+  const d = state.save;
+  const off = d?.offers.find((o) => o.id === id);
+  if (!d || !off) return false;
+  const p = d.players.find((x) => x.id === off.pid);
+  if (!p) return false;
+  if (d.players.length <= MIN_SQUAD) { toast(`경기를 하려면 선수가 ${MIN_SQUAD}명은 있어야 해요`); return false; }
+  updateSave((s) => {
+    const a: Alumni = soldPlayer(p, off, s.season, p.hasPhoto);
+    s.players = s.players.filter((x) => x.id !== p.id);
+    s.alumni.push(a);
+    s.coins += off.fee;
+    s.offers = s.offers.filter((o) => o.pid !== p.id);
+  }, true);
+  return true;
+}
+export function rejectOffer(id: string) {
+  updateSave((s) => {
+    const o = s.offers.find((x) => x.id === id);
+    s.offers = s.offers.filter((x) => x.id !== id);
+    // 제안을 거절하면 선수는 남아 줘서 고마워한다
+    const p = o && s.players.find((x) => x.id === o.pid);
+    if (p) { p.trust = clamp(p.trust + 4, 0, 100); p.mood = clamp(p.mood + 3, 0, 100); }
+  }, true);
+}
+
+/* ---------- 슈팅 특훈 ---------- */
+export const drillDone = (d: SaveData) => d.drillKey === weekKey(d);
+/** 특훈 결과. 골 수에 따라 슈팅이 오르고 조금 지친다. 오른 값을 돌려준다 */
+export function finishDrill(pid: string, goals: number): number {
+  let gain = 0;
+  updateSave((d) => {
+    const p = d.players.find((x) => x.id === pid);
+    d.drillKey = weekKey(d);
+    if (!p) return;
+    gain = goals >= 5 ? 3 : goals >= 4 ? 2 : goals >= 2 ? 1 : 0;
+    gain = Math.max(0, Math.min(gain, ceilingOf(p) - p.stats['슈팅']));
+    p.stats['슈팅'] = clamp(p.stats['슈팅'] + gain, 0, 99);
+    p.fat = clamp(p.fat + 8, 0, 100);
+    if (goals >= 4) p.mood = clamp(p.mood + 5, 0, 100);
+  }, true);
+  return gain;
+}
+
+/* ---------- 처음 안내 ---------- */
+export function setTutorial(done: boolean) { updateSave((d) => { d.tutorial = done; }, true); }

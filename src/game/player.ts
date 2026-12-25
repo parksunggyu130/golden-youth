@@ -27,9 +27,10 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-export function rollGrade(): Grade {
-  const r = Math.random();
-  return r < 0.08 ? 'd' : r < 0.25 ? 'g' : r < 0.55 ? 's' : 'b';
+/** 등급 뽑기. odds는 퍼센트 (스카우트망 레벨에 따라 달라진다) */
+export function rollGrade(odds = { d: 8, g: 17, s: 30 }): Grade {
+  const r = Math.random() * 100;
+  return r < odds.d ? 'd' : r < odds.d + odds.g ? 'g' : r < odds.d + odds.g + odds.s ? 's' : 'b';
 }
 
 export function makePlayer(opts: { grade?: Grade; pos?: PosKey } = {}): Player {

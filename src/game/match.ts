@@ -22,9 +22,9 @@ export function decisionRates(p: Player, tac: TacKey, diff: number): Opt[] {
   if (p.trait === 'glass') adj += (p.mood - 50) / 300;
   const r = (v: number) => clamp(v + adj, 0.08, 0.92);
   return [
-    { k: 'shot', t: '직접 슈팅', s: `슈팅 ${p.stats['슈팅']}`, v: r(p.stats['슈팅'] / 100 + 0.05) },
-    { k: 'pass', t: '동료에게 패스', s: `패스 ${p.stats['패스']} · 동료가 마무리`, v: r(p.stats['패스'] / 100) },
-    { k: 'drib', t: '드리블 돌파', s: `드리블 ${p.stats['드리블']}`, v: r(p.stats['드리블'] / 100 - 0.02) },
+    { k: 'shot', t: '직접 슈팅', s: `슈팅 ${p.stats['슈팅']}`, v: r(p.stats['슈팅'] / 100 * 0.78 + 0.04) },
+    { k: 'pass', t: '동료에게 패스', s: `패스 ${p.stats['패스']} · 동료가 마무리`, v: r(p.stats['패스'] / 100 * 0.78) },
+    { k: 'drib', t: '드리블 돌파', s: `드리블 ${p.stats['드리블']}`, v: r(p.stats['드리블'] / 100 * 0.78 - 0.02) },
   ];
 }
 
@@ -58,7 +58,7 @@ export class Engine {
 
   build(diff: number, tac: TacKey) {
     const nm = this.keyName, opp = this.oppName, T = TACTICS[tac];
-    const oppGoal = clamp(0.3 - diff * 1.5, 0.1, 0.6) * T.risk;
+    const oppGoal = clamp(0.32 - diff * 1.5, 0.1, 0.6) * T.risk;
     const autoGoal = clamp(0.28 + diff * 1.5 + T.a, 0.08, 0.6);
     const shot = (pGoal: number): Shot => (Math.random() < pGoal ? 'goal' : Math.random() < 0.6 ? 'save' : 'miss');
     const oppScene = (): Omit<Scene, 'min'> => Math.random() < 0.5
@@ -68,7 +68,8 @@ export class Engine {
     const decScene = (left: boolean): Omit<Scene, 'min'> => left
       ? { kind: 'dec', holder: 'us3', steps: [{ d: 'us3', to: [0.45, 0.48], dur: 0.8, txt: '중원에서 공을 따냅니다.' }, { p: 'us4', dur: 0.8, txt: `${nm}에게 연결!` }, { d: 'us4', to: [0.33, 0.3], dur: 1, txt: `${nm}, 왼쪽으로 파고듭니다!` }, { c: 1 }] }
       : { kind: 'dec', holder: 'us1', steps: [{ d: 'us1', to: [0.3, 0.64], dur: 0.9, txt: '수비에서 차근차근 빌드업.' }, { p: 'us3', dur: 0.7, txt: '중앙으로 연결합니다.' }, { d: 'us3', to: [0.5, 0.5], dur: 0.8 }, { p: 'us4', dur: 0.8, txt: `${nm}에게 패스!` }, { d: 'us4', to: [0.68, 0.3], dur: 1.1, txt: `${nm}, 오른쪽 측면을 파고듭니다!` }, { c: 1 }] };
-    const list = [oppScene(), oppScene(), autoScene(), decScene(false), decScene(true)];
+    // 비슷한 전력이면 비슷한 골이 나오도록 상대 장면을 3번 둔다
+    const list = [oppScene(), oppScene(), oppScene(), autoScene(), decScene(false), decScene(true)];
     if (Math.random() < 0.5) list.push(Math.random() < 0.5 ? oppScene() : autoScene());
     const mins = new Set<number>();
     while (mins.size < list.length) mins.add(Math.round(rand(6, 89)));

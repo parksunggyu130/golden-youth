@@ -11,7 +11,11 @@ import { Match } from './screens/Match';
 import { League } from './screens/League';
 import { Scout } from './screens/Scout';
 import { Season } from './screens/Season';
-import { Crest, CrestSGP, IconFacility, IconHome, IconScout, IconSquad, IconTrophy } from './ui/icons';
+import { Club } from './screens/Club';
+import { AlumniDetail, Fame } from './screens/Fame';
+import { Drill } from './screens/Drill';
+import { Onboarding } from './screens/Onboarding';
+import { CrestSGP, IconFacility, IconHome, IconScout, IconSquad, IconTrophy } from './ui/icons';
 
 const TABS = [
   { key: 'home', label: '홈', Icon: IconHome },
@@ -25,19 +29,8 @@ function tabOf(s: Screen) {
   if (s.name === 'squad' || s.name === 'player') return 'squad';
   if (s.name === 'scout') return 'scout';
   if (s.name === 'league') return 'league';
-  if (s.name === 'soon') return 'club';
+  if (s.name === 'club' || s.name === 'fame' || s.name === 'alumni') return 'club';
   return 'home';
-}
-
-function Soon({ title }: { title: string }) {
-  return (
-    <div class="screen soon">
-      <Crest size={56} />
-      <h1 class="title">{title}</h1>
-      <p class="muted center">시설, 이적시장, 명예의 전당이 곧 열려요.<br />다음 업데이트를 기다려 주세요.</p>
-      <button class="btn ghost" onClick={() => go({ name: 'home' })}>홈으로</button>
-    </div>
-  );
 }
 
 export function App() {
@@ -48,6 +41,8 @@ export function App() {
     const h = CapApp.addListener('backButton', () => {
       const s = getState().screen;
       if (s.name === 'player') go({ name: 'squad' });
+      else if (s.name === 'alumni') go({ name: 'fame' });
+      else if (s.name === 'fame') go({ name: 'club' });
       else if (s.name === 'match' || s.name === 'week') return; // 경기·훈련 중에는 실수로 나가지 않게
       else if (s.name !== 'home') go({ name: 'home' });
       else CapApp.exitApp();
@@ -66,21 +61,25 @@ export function App() {
         {s.name === 'squad' && <Squad />}
         {s.name === 'player' && <PlayerDetail id={s.id} />}
         {s.name === 'settings' && <Settings />}
-        {s.name === 'soon' && <Soon title={s.title} />}
         {s.name === 'week' && <Week />}
         {s.name === 'match' && <Match />}
         {s.name === 'league' && <League />}
         {s.name === 'scout' && <Scout />}
         {s.name === 'season' && <Season />}
+        {s.name === 'club' && <Club />}
+        {s.name === 'fame' && <Fame />}
+        {s.name === 'alumni' && <AlumniDetail id={s.id} />}
+        {s.name === 'drill' && <Drill />}
       </main>
-      <nav class={`tabbar ${s.name === 'match' ? 'hidden' : ''}`} aria-label="주 메뉴">
+      <nav class={`tabbar ${s.name === 'match' || s.name === 'drill' ? 'hidden' : ''}`} aria-label="주 메뉴">
         {TABS.map(({ key, label, Icon }) => (
           <button key={key} class={tab === key ? 'on' : ''} aria-current={tab === key ? 'page' : undefined}
-            onClick={() => go(key === 'club' ? { name: 'soon', title: '구단 운영' } : { name: key })}>
+            onClick={() => go({ name: key })}>
             <Icon size={24} /><span>{label}</span>
           </button>
         ))}
       </nav>
+      {st.save && !st.save.tutorial && <Onboarding />}
       <div class={`toast ${st.toast ? 'on' : ''}`} role="status" aria-live="polite">{st.toast}</div>
     </div>
   );

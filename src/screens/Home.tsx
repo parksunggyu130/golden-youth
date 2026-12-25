@@ -1,9 +1,9 @@
 import { TRAITS, GRADES } from '../game/data';
 import { ovr } from '../game/player';
 import { rankOf, pts, US } from '../game/league';
-import { advanceWeek, go, thisFixture, useStore, weekKey } from '../game/store';
+import { advanceWeek, drillDone, go, thisFixture, useStore, weekKey } from '../game/store';
 import { sfx } from '../game/sfx';
-import { Coin, Crest, IconCalendar, IconChevron, IconGear, IconStar, IconCamera } from '../ui/icons';
+import { Coin, Crest, IconCalendar, IconChevron, IconGear, IconStar, IconCamera, IconMarket } from '../ui/icons';
 import { MiniCard } from '../ui/PlayerCard';
 
 export function Home() {
@@ -57,6 +57,8 @@ export function Home() {
       <div class="sec-head"><h2>이번 주 할 일</h2></div>
       <div class="tasks">
         <button class="task main" onClick={stageTask.on}><span style={{ color: stageTask.c }}><IconCalendar size={22} /></span><span class="grow">{stageTask.t}</span><span class="muted small">{stageTask.s}</span><IconChevron size={18} /></button>
+        {save.offers.length > 0 && <button class="task" onClick={() => go({ name: 'club' })}><span style={{ color: '#E9C46A' }}><IconMarket size={22} /></span><span class="grow">프로 구단 이적 제안</span><span class="pill gold-bg">{save.offers.length}건</span></button>}
+        {!drillDone(save) && save.stage !== 'done' && <button class="task" onClick={() => go({ name: 'drill' })}><span style={{ color: '#FF5A5F' }}><IconStar size={22} /></span><span class="grow">슈팅 특훈 (주 1회)</span><span class="muted small">미니게임</span></button>}
         {scoutFree && <button class="task" onClick={() => go({ name: 'scout' })}><span style={{ color: '#7FD8F5' }}><IconStar size={22} /></span><span class="grow">새 유망주 스카우트 보고서</span><span class="pill cyan">도착</span></button>}
         {noPhoto > 0 && <button class="task" onClick={() => go({ name: 'squad' })}><span style={{ color: '#3DDC97' }}><IconCamera size={22} /></span><span class="grow">선수 카드에 우리 가족 얼굴 넣기</span><span class="muted small">{noPhoto}명 남음</span></button>}
       </div>

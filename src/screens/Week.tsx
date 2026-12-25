@@ -6,7 +6,7 @@ import { EVENTS } from '../game/events';
 import type { Choice, EventDef } from '../game/events';
 import { callName, ovr } from '../game/player';
 import type { Player } from '../game/player';
-import { commitWeek, go, thisFixture, useStore } from '../game/store';
+import { commitWeek, facMods, go, thisFixture, useStore } from '../game/store';
 import { sfx } from '../game/sfx';
 import { peakFatigue, runWeek } from '../game/training';
 import type { DayResult } from '../game/training';
@@ -56,7 +56,8 @@ export function Week() {
 
   const start = () => {
     before.current = structuredClone(players);
-    const r = runWeek(players, plan);
+    const m = facMods(save!);
+    const r = runWeek(players, plan, m.trainBonus, m.injuryK);
     sim.current = { ...r, event: pickEvent(players.filter((p) => !p.inj).length ? players.filter((p) => !p.inj) : players) };
     setPhase('run');
     setShown(structuredClone(players));

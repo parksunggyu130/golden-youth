@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
-import { GRADES, POSITIONS, STATS, TRAITS } from '../game/data';
+import { GRADES, POSITIONS, STATS, TIER_NAME, TRAITS } from '../game/data';
+import { playerValue } from '../game/career';
 import { go, useStore } from '../game/store';
-import { IconBack, IconCamera } from '../ui/icons';
+import { Coin, IconBack, IconCamera } from '../ui/icons';
 import { PlayerCard } from '../ui/PlayerCard';
 import { PhotoEditor } from './PhotoEditor';
 
@@ -60,6 +61,10 @@ export function PlayerDetail({ id }: { id: string }) {
 
       <div class="panel trait"><span class="tag" style={{ color: T.color }}>{T.name}</span><span>{T.desc}</span></div>
       <div class="panel trait"><span class="tag muted-tag">{p.sub}</span><span class="muted">기분 {p.mood} · 신뢰 {p.trust}</span></div>
+      <div class="panel row between"><span class="muted">예상 몸값</span><span class="row gap6"><Coin size={16} /><b class="num gold-num big-num">{playerValue(p).toLocaleString('ko-KR')}</b></span></div>
+      {save!.offers.filter((o) => o.pid === p.id).map((o) => (
+        <button key={o.id} class="task mt8" onClick={() => go({ name: 'club' })}><span class="grow">{o.club}({TIER_NAME[o.tier]})의 이적 제안 {o.fee.toLocaleString('ko-KR')} 코인</span><span class="pill gold-bg">보기</span></button>
+      ))}
 
       {edit && <PhotoEditor p={p} photo={photos[p.id]} onClose={() => setEdit(false)} />}
     </div>

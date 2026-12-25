@@ -9,8 +9,8 @@ export const ROUNDS = 14;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export function makeTeams(season: number, prev?: Team[]): Team[] {
-  const base = (name: string, i: number) => prev?.find((t) => t.name === name)?.str ?? 38 + i * 2 + rand(-2, 2);
-  const others = LEAGUE_TEAMS.map((name, i) => ({ id: 't' + i, name, str: Math.round(base(name, i) + (prev ? rand(0, 3) : 0) + (season - 1) * 0.5), p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }));
+  const base = (name: string, i: number) => prev?.find((t) => t.name === name)?.str ?? 39 + i * 2.2 + rand(-2, 2);
+  const others = LEAGUE_TEAMS.map((name, i) => ({ id: 't' + i, name, str: Math.round(base(name, i) + (prev ? rand(1, 4) : 0) + (season - 1) * 0.8), p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }));
   return [{ id: US, name: '골든 유스', str: 0, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }, ...others];
 }
 

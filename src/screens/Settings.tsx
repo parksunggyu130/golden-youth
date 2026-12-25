@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { go, removeAllPhotos, resetGame, setSetting, toast, useStore } from '../game/store';
+import { go, removeAllPhotos, resetGame, setSetting, setTutorial, toast, useStore } from '../game/store';
 import { IconBack, IconLock } from '../ui/icons';
 
 export function Settings() {
@@ -39,8 +39,9 @@ export function Settings() {
       </section>
 
       <section class="panel">
+        <button class="btn ghost" onClick={() => setTutorial(false)}>게임 방법 다시 보기</button>
         <button class="btn ghost" onClick={() => setAsk('reset')}>게임 처음부터 다시 하기</button>
-        <p class="muted tiny center mt8">골든 유스 0.2.0 · 2단계 빌드 (1차)</p>
+        <p class="muted tiny center mt8">골든 유스 0.3.0 · 2단계 빌드 (2차)</p>
       </section>
 
       {ask && (
