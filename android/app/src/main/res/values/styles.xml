@@ -18,5 +18,9 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- 안드로이드 12 이상: 시스템 시작 화면에 SGP 엠블럼을 어두운 배경 위에 띄운다 -->
+        <item name="windowSplashScreenBackground">#0B0F17</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

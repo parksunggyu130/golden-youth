@@ -30,4 +30,21 @@ export function Crest({ size = 34, variant = 'gold' }: { size?: number; variant?
   );
 }
 
+/** 앱 아이콘과 같은 SGP 엠블럼 (시작 화면용) */
+export function CrestSGP({ size = 120 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 360 / 320} viewBox="96 72 320 360" aria-hidden="true">
+      <defs>
+        <linearGradient id="sgp-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEAB0" /><stop offset=".45" stop-color="#DDB255" /><stop offset="1" stop-color="#94681A" /></linearGradient>
+        <linearGradient id="sgp-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEAB0" /><stop offset="1" stop-color="#C99A3A" /></linearGradient>
+      </defs>
+      <path d="M256 92 L384 134 V244 C384 330 326 384 256 412 C186 384 128 330 128 244 V134 Z" fill="url(#sgp-g)" />
+      <path d="M256 122 L356 155 V244 C356 314 310 358 256 382 C202 358 156 314 156 244 V155 Z" fill="#0E1420" />
+      <path d="M256 150 L267 178 L297 180 L274 199 L281 228 L256 212 L231 228 L238 199 L215 180 L245 178 Z" fill="url(#sgp-g)" />
+      <path d="M196 246 H316" stroke="url(#sgp-g)" stroke-width="4" stroke-linecap="round" />
+      <text x="258" y="334" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="88" letter-spacing="5" fill="url(#sgp-t)">SGP</text>
+    </svg>
+  );
+}
+
 export const Coin = ({ size = 18 }: P) => <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#D9AE4E" /><circle cx="9" cy="9" r="5.5" fill="none" stroke="#8A6418" stroke-width="1.5" /></svg>;

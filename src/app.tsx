@@ -6,7 +6,7 @@ import { Home } from './screens/Home';
 import { Squad } from './screens/Squad';
 import { PlayerDetail } from './screens/PlayerDetail';
 import { Settings } from './screens/Settings';
-import { Crest, IconFacility, IconHome, IconMarket, IconScout, IconSquad } from './ui/icons';
+import { Crest, CrestSGP, IconFacility, IconHome, IconMarket, IconScout, IconSquad } from './ui/icons';
 
 const TABS = [
   { key: 'home', label: '홈', Icon: IconHome },
@@ -48,7 +48,7 @@ export function App() {
     return () => { h.then((x) => x.remove()); };
   }, []);
 
-  if (!st.ready) return <div class="splash"><Crest size={72} /></div>;
+  if (!st.ready) return <div class="splash"><CrestSGP size={140} /><h1>골든 유스</h1><p>YOUTH ACADEMY</p></div>;
   const s = st.screen;
   const tab = tabOf(s);
 
