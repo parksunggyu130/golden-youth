@@ -9,6 +9,8 @@ type Tone = 'none' | 'card' | 'mono';
 const TONE_CSS: Record<Tone, string> = { none: '', card: 'grayscale(1) sepia(.85) saturate(1.7) brightness(1.03)', mono: 'grayscale(1) contrast(1.05)' };
 const W = 540; // 편집 캔버스 크기 (세로로 조금 긴 카드 비율 3:4)
 const H = 720;
+// 얼굴 동그라미: 지름은 편집 화면 폭의 68%, 중심은 위에서 38% (index.css의 .pe-guide와 같은 값)
+const CIRCLE = { d: 0.68, cy: 0.38 };
 
 export function PhotoEditor({ p, photo, onClose }: { p: Player; photo?: string; onClose: () => void }) {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -52,12 +54,17 @@ export function PhotoEditor({ p, photo, onClose }: { p: Player; photo?: string; 
     setBusy(true);
     let out: string | null = null;
     if (img) {
+      // 화면 전체를 그린 다음, 동그라미 안쪽만 정사각형으로 잘라 저장한다
+      const full = document.createElement('canvas');
+      full.width = 480; full.height = 640;
+      const fx = full.getContext('2d')!;
+      if (tone !== 'none') fx.filter = TONE_CSS[tone];
+      paint(full, 480, 640);
+      const r = 480 * CIRCLE.d / 2, cx = 480 / 2, cy = 640 * CIRCLE.cy;
       const c = document.createElement('canvas');
-      c.width = 480; c.height = 640;
-      const x = c.getContext('2d')!;
-      if (tone !== 'none') x.filter = TONE_CSS[tone];
-      paint(c, 480, 640);
-      out = c.toDataURL('image/jpeg', 0.88);
+      c.width = 400; c.height = 400;
+      c.getContext('2d')!.drawImage(full, cx - r, cy - r, r * 2, r * 2, 0, 0, 400, 400);
+      out = c.toDataURL('image/jpeg', 0.9);
     }
     await setPlayerPhoto(p.id, out, nm);
     setBusy(false);
@@ -89,7 +96,7 @@ export function PhotoEditor({ p, photo, onClose }: { p: Player; photo?: string; 
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
         >
-          {img ? <canvas ref={cv} width={W} height={H} style={{ filter: TONE_CSS[tone] }} /> : photo ? <img src={photo} alt="" /> : <div class="pe-empty"><IconCamera size={40} /><span>자녀나 본인 사진을 골라 보세요</span></div>}
+          {img ? <canvas ref={cv} width={W} height={H} style={{ filter: TONE_CSS[tone] }} /> : photo ? <img class="cur" src={photo} alt="" /> : <div class="pe-empty"><IconCamera size={40} /><span>자녀나 본인 사진을 골라 보세요</span></div>}
           <div class="pe-guide" aria-hidden="true" />
         </div>
 
@@ -97,7 +104,7 @@ export function PhotoEditor({ p, photo, onClose }: { p: Player; photo?: string; 
           <>
             <label class="sr" for="pe-zoom">사진 확대</label>
             <input id="pe-zoom" type="range" min="1" max="3" step="0.01" value={zoom} onInput={(e) => setZoom(+(e.target as HTMLInputElement).value)} />
-            <p class="hint">사진을 끌어서 얼굴을 점선 안에 맞추세요</p>
+            <p class="hint">사진을 끌어서 얼굴을 동그라미 안에 맞추세요. 동그라미 안쪽만 카드에 들어가요</p>
             <div class="seg" role="radiogroup" aria-label="사진 색감">
               {(['card', 'none', 'mono'] as Tone[]).map((t) => (
                 <button key={t} role="radio" aria-checked={tone === t} class={tone === t ? 'on' : ''} onClick={() => setTone(t)}>{t === 'card' ? '카드 톤' : t === 'none' ? '원본' : '흑백'}</button>

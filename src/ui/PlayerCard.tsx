@@ -52,7 +52,7 @@ export function MiniCard({ p, photo }: { p: Player; photo?: string }) {
   const [dark, light] = SIL[p.grade];
   return (
     <div class="mc" style={{ background: G.card, color: G.ink }} aria-hidden="true">
-      <div class="mc-portrait">{photo ? <img src={photo} alt="" /> : <Silhouette dark={dark} light={light} />}</div>
+      <div class={`mc-portrait ${photo ? 'photo' : ''}`}>{photo ? <img src={photo} alt="" /> : <Silhouette dark={dark} light={light} />}</div>
       <div class="pc-sheen" />
       <div class="num mc-ovr">{ovr(p)}</div>
       <div class="num mc-pos">{p.pos}</div>

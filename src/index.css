@@ -109,7 +109,8 @@ main { padding-bottom: calc(84px + var(--safe-b)); }
 .mc { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
 .mc-portrait { position: absolute; left: 14%; right: -4%; bottom: 0; height: 74%; }
 .mc-portrait img, .mc-portrait .sil { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mc-portrait img { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); border-radius: 8px 8px 0 0; }
+.mc-portrait.photo { left: 30%; right: auto; bottom: auto; top: 20%; width: 64%; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(255,255,255,.65); }
+.mc-portrait.photo img { border-radius: 50%; }
 .mc-ovr { position: absolute; left: 7%; top: 2%; font-size: 24px; font-weight: 800; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
 .mc-pos { position: absolute; left: 9%; top: 30%; font-size: 12px; font-weight: 700; opacity: .8; }
 
@@ -119,9 +120,9 @@ main { padding-bottom: calc(84px + var(--safe-b)); }
 .pc { position: relative; aspect-ratio: 27 / 39; border-radius: 24px; overflow: hidden; container-type: inline-size; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 18px 40px rgba(0,0,0,.55); }
 .pc-frame { position: absolute; inset: 3.7cqw; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--sub) 40%, transparent); }
 .pc-portrait { position: absolute; right: 5cqw; left: 26cqw; top: 13cqw; height: 74cqw; }
-.pc-portrait.photo { left: 34cqw; }
 .pc-portrait img, .pc-portrait .sil { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pc-portrait img { border-radius: 14px 14px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+.pc-portrait.photo { left: 32cqw; right: auto; top: 15cqw; width: 60cqw; height: 60cqw; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.2cqw rgba(255,255,255,.6), 0 0 0 2.2cqw color-mix(in srgb, var(--sub) 55%, transparent), 0 3cqw 6cqw rgba(0,0,0,.35); }
+.pc-portrait.photo img { border-radius: 50%; }
 .pc-sheen { position: absolute; left: 12%; top: -20%; width: 16%; height: 140%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.32), rgba(255,255,255,0)); transform: rotate(24deg); pointer-events: none; }
 .pc-top { position: absolute; left: 7cqw; top: 6cqw; display: flex; flex-direction: column; align-items: center; }
 .pc-ovr { font-size: 23cqw; font-weight: 800; line-height: .95; }
@@ -154,7 +155,9 @@ main { padding-bottom: calc(84px + var(--safe-b)); }
 .pe-stage.has { cursor: grab; }
 .pe-stage canvas, .pe-stage > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .pe-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--gold); font-size: 14px; text-align: center; padding: 16px; }
-.pe-guide { position: absolute; left: 18%; right: 18%; top: 12%; height: 52%; border: 2px dashed rgba(255,255,255,.55); border-radius: 50%; pointer-events: none; }
+/* 얼굴 동그라미: 폭 68%, 중심 높이 38% (PhotoEditor.tsx의 CIRCLE과 같은 값). 바깥은 어둡게 가린다 */
+.pe-guide { position: absolute; left: 16%; width: 68%; top: 12.5%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,.8); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 999px rgba(5, 8, 14, .66); }
+.pe-stage > img.cur { position: absolute; left: 16%; width: 68%; top: 12.5%; height: auto; aspect-ratio: 1; border-radius: 50%; }
 input[type=range] { width: 100%; accent-color: var(--gold); height: 32px; }
 .hint { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
 .seg { display: flex; gap: 6px; justify-content: center; }
