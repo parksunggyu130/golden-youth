@@ -33,3 +33,27 @@ export const SURNAMES = '김이박최정강조윤장한서오류신'.split('');
 export const SYLLABLES = '도윤민준서현우진하람결온건율찬호태성재빈'.split('');
 
 export const LEAGUE_TEAMS = ['은빛 FC', '레드 FC', '블루 이글스 U17', '스톰 시티 유스', '그린 웨일즈', '아이언 FC 유스', '썬더 아카데미'];
+
+// 주간 훈련 종류. fat은 하루 피로 변화, stat은 오르는 능력치
+export type TrainKey = '슈팅' | '패스' | '드리블' | '속도' | '체력' | '전술' | '휴식';
+export const TRAIN: Record<TrainKey, { color: string; fat: number; stat?: StatKey; level: string }> = {
+  슈팅: { color: '#FF5A5F', fat: 22, stat: '슈팅', level: '고강도' },
+  드리블: { color: '#FF5A5F', fat: 20, stat: '드리블', level: '고강도' },
+  속도: { color: '#FF5A5F', fat: 22, stat: '속도', level: '고강도' },
+  체력: { color: '#FF5A5F', fat: 24, stat: '체력', level: '고강도' },
+  패스: { color: '#E9C46A', fat: 15, stat: '패스', level: '보통' },
+  전술: { color: '#E9C46A', fat: 10, level: '보통' },
+  휴식: { color: '#3DDC97', fat: -25, level: '휴식' },
+};
+export const TRAIN_CYCLE: TrainKey[] = ['슈팅', '패스', '드리블', '속도', '체력', '전술', '휴식'];
+export const DAYS = ['월', '화', '수', '목', '금'];
+
+export type TacKey = 'atk' | 'bal' | 'def';
+export const TACTICS: Record<TacKey, { name: string; desc: string; a: number; risk: number }> = {
+  atk: { name: '공격적', desc: '득점 ▲ 실점 ▲', a: 0.06, risk: 1.35 },
+  bal: { name: '균형', desc: '기본', a: 0, risk: 1 },
+  def: { name: '수비적', desc: '득점 ▼ 실점 ▼', a: -0.06, risk: 0.6 },
+};
+
+export const SEASON_PRIZE = [3000, 2000, 1500, 1100, 800, 600, 450, 300];
+export const SQUAD_MAX = 12;

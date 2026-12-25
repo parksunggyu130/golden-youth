@@ -40,7 +40,7 @@ export function Settings() {
 
       <section class="panel">
         <button class="btn ghost" onClick={() => setAsk('reset')}>게임 처음부터 다시 하기</button>
-        <p class="muted tiny center mt8">골든 유스 0.1.3 · 1단계 빌드</p>
+        <p class="muted tiny center mt8">골든 유스 0.2.0 · 2단계 빌드 (1차)</p>
       </section>
 
       {ask && (

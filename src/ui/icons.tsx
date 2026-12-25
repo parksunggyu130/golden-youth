@@ -14,6 +14,7 @@ export const IconCamera = ({ size }: P) => <svg {...s(size)}><path d="M4 8 H7 L9
 export const IconCalendar = ({ size }: P) => <svg {...s(size)}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10 H21 M8 3 V7 M16 3 V7" /></svg>;
 export const IconStar = ({ size }: P) => <svg {...s(size)}><path d="M12 3 L14.5 9 L21 9.5 L16 14 L17.5 20.5 L12 17 L6.5 20.5 L8 14 L3 9.5 L9.5 9 Z" /></svg>;
 export const IconLock = ({ size }: P) => <svg {...s(size)}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11 V8 C8 5.5 10 4 12 4 C14 4 16 5.5 16 8 V11" /></svg>;
+export const IconTrophy = ({ size }: P) => <svg {...s(size)}><path d="M8 4 H16 V10 C16 12.5 14 14 12 14 C10 14 8 12.5 8 10 Z M8 6 H4.5 C4.5 9 6 10.5 8 10.5 M16 6 H19.5 C19.5 9 18 10.5 16 10.5 M12 14 V18 M8 20 H16" /></svg>;
 export const IconClose = ({ size }: P) => <svg {...s(size)}><path d="M6 6 L18 18 M18 6 L6 18" /></svg>;
 
 export function Crest({ size = 34, variant = 'gold' }: { size?: number; variant?: 'gold' | 'silver' }) {
